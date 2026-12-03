@@ -358,7 +358,7 @@ Public Sub TimbratureMultiple()
     Dim dOra As Date, dPrec As Date
     Dim eraProtetto As Boolean, bScritto As Boolean
     Dim sDefault As String, sRiep As String
-    Dim lLav As Long
+    Dim lLav As Long, sOrariScritti As String
 
     Set ws = ActiveSheet
     If Not EFoglioMensile(ws.Name) Then
@@ -382,8 +382,17 @@ Public Sub TimbratureMultiple()
         On Error GoTo 0
     End If
 
-    sRisp = InputBox("Giorno del mese (" & ws.Name & "):", "Timbrature multiple", sDefault)
-    If Len(Trim$(sRisp)) = 0 Then Exit Sub
+    sRisp = InputBox("Giorno del mese (" & ws.Name & ")." & vbCrLf & vbCrLf & _
+                     "Puoi scrivere anche giorno e timbrature insieme, es.:" & vbCrLf & _
+                     "3 7:40 9:40 11:30 13:40 14:10 17:10", "Timbrature multiple", sDefault)
+    sRisp = Trim$(sRisp)
+    If Len(sRisp) = 0 Then Exit Sub
+    ' giorno e timbrature nella stessa casella: separo il primo valore
+    sOrariScritti = ""
+    If InStr(sRisp, " ") > 0 Then
+        sOrariScritti = Trim$(Mid$(sRisp, InStr(sRisp, " ") + 1))
+        sRisp = Left$(sRisp, InStr(sRisp, " ") - 1)
+    End If
     If Not IsNumeric(sRisp) Then
         MsgBox "Giorno non valido.", vbExclamation, "Timbrature multiple"
         Exit Sub
@@ -399,9 +408,13 @@ Public Sub TimbratureMultiple()
         Exit Sub
     End If
 
-    sRisp = InputBox("Scrivi TUTTE le timbrature del " & lGiorno & " " & ws.Name & _
-                     ", in ordine, separate da spazi." & vbCrLf & vbCrLf & _
-                     "Esempio:  7:40 9:40 11:30 13:40 14:10 17:10", "Timbrature multiple")
+    If Len(sOrariScritti) > 0 Then
+        sRisp = sOrariScritti
+    Else
+        sRisp = InputBox("Scrivi TUTTE le timbrature del " & lGiorno & " " & ws.Name & _
+                         ", in ordine, separate da spazi." & vbCrLf & vbCrLf & _
+                         "Esempio:  7:40 9:40 11:30 13:40 14:10 17:10", "Timbrature multiple")
+    End If
     If Len(Trim$(sRisp)) = 0 Then Exit Sub
 
     ' lettura e controllo degli orari (accetta 7:40, 07:40, 7.40)
@@ -428,7 +441,7 @@ Public Sub TimbratureMultiple()
     Next sTok
     If n > 4 And n Mod 2 <> 0 Then
         MsgBox "Con piu' di 4 timbrature il numero deve essere pari (entrata/uscita): ne hai scritte " & _
-               n & ".", vbExclamation, "Timbrature multiple"
+               n & "." & vbCrLf & "Controlla che non manchi un orario.", vbExclamation, "Timbrature multiple"
         Exit Sub
     End If
 
