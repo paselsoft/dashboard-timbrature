@@ -74,6 +74,15 @@ All'apertura il file controlla su GitHub se c'è una versione più recente delle
 - A mano: Alt+F8 → **AggiornaMacro** (controllo) o **ReinstallaMacro** (reinstalla la stessa versione); **InfoVersione** mostra la versione installata.
 - Su Mac e iPad non viene fatto nessun controllo.
 
+## Ufficio e casa: lo stesso file su più computer
+
+Il file con i dati è uno solo: va tenuto su Dropbox. In ufficio, dove non c'è l'app di Dropbox, la mattina si **scarica** dal sito e la sera si **ricarica**.
+
+- **Dashboard, "Ultimo salvataggio" (H2:I2):** nome del computer e ora dell'ultimo salvataggio, es. `PC-UFFICIO, 03/12/2026 17:42`. Aprendo il file a casa si vede subito se è la versione aggiornata.
+- **Promemoria alla chiusura:** se hai salvato delle modifiche e il file non è in una cartella di Dropbox (cioè in ufficio), ricorda di caricarlo e, a richiesta, apre la cartella del file e il sito di Dropbox. Si disattiva con `PROMEMORIA_DROPBOX_ATTIVO = False` in `modSincronizzazione`.
+- **Copie in conflitto:** all'apertura avvisa se nella cartella c'è una "copia in conflitto" creata da Dropbox (file modificato in due posti).
+- Regola d'oro: **mai lo stesso file aperto su due computer** (iPad compreso).
+
 ## Protezione dei fogli
 
 Tutti i fogli sono protetti **senza password**. Si possono modificare solo le celle da compilare:
@@ -148,7 +157,7 @@ Calendario, Pasqua e intestazioni si aggiornano da soli.
 | `modControlliAssenze` (VerificaAssenze) | Da tenere: lo usa anche il PDF annuale per il controllo dei dati |
 | `modNuovoAnno` (NuovoAnno) | Da tenere |
 | `modProtezione` (ProteggiFogli, SbloccaFogli) | Da tenere |
-| `modVersione`, `modAggiornamento` | Da tenere (versione e aggiornamento automatico) |
+| `modVersione`, `modAggiornamento`, `modSincronizzazione` | Da tenere (versione, aggiornamento automatico, aiuti ufficio/casa) |
 | `modBackup` (copia di sicurezza automatica) | Da tenere |
 | `modAggiornaFormule` | **Da rimuovere — non rieseguire**: riscriverebbe l'orario fisso e scollegherebbe Impostazioni |
 | `modImpostazioni`, `modAvvisi`, `modPausa`, `modGiorniMancanti`, `modAggiornato`, `modFerieScadenza`, `modRiepilogoAnomalie`, `modFerieFEPeLimite`, `modMenuTipiAssenza`, `modGodutoVerifica`, `modPulsanteMultiple`, `modMesiVerificati` | Già eseguiti: si possono rimuovere |

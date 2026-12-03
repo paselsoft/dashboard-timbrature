@@ -6,8 +6,8 @@ Option Explicit
 ' Va aggiornata a ogni nuova pubblicazione su GitHub, insieme ad AGGIORNAMENTO.txt.
 ' Alt+F8 > InfoVersione: mostra versione e note
 ' ============================================================================
-Public Const VERSIONE_MACRO As String = "03/12/2026 (1)"
-Public Const NOTE_VERSIONE As String = "Aggiornamento automatico delle macro da GitHub; importazione dagli appunti con controllo del mese; Timbrature multiple con permesso; Mesi verificati in Dashboard."
+Public Const VERSIONE_MACRO As String = "03/12/2026 (2)"
+Public Const NOTE_VERSIONE As String = "Aiuti ufficio/casa: Ultimo salvataggio in Dashboard, promemoria per caricare il file su Dropbox alla chiusura, avviso delle copie in conflitto."
 
 Public Sub InfoVersione()
     Dim installata As String, v As String

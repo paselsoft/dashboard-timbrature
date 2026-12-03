@@ -43,6 +43,10 @@ Private Const TITOLO As String = "Aggiornamento macro"
 ' Lanciata da Workbook_Open (con un attimo di ritardo, a file gia' visibile)
 Public Sub ControlliAvvio()
     On Error Resume Next
+    ' aiuti per ufficio/casa (modSincronizzazione): cella "Ultimo salvataggio"
+    ' in Dashboard e avviso delle copie in conflitto di Dropbox
+    Application.Run "'" & ThisWorkbook.Name & "'!AvvioSincronizzazione"
+    Err.Clear
     ControllaAggiornamenti
 End Sub
 

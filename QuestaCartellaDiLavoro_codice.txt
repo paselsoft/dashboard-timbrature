@@ -18,8 +18,24 @@ Private Sub Workbook_Open()
     On Error GoTo 0
 End Sub
 
+Private Sub Workbook_BeforeSave(ByVal SaveAsUI As Boolean, Cancel As Boolean)
+    ' ricorda su quale computer e quando e' stato salvato (modSincronizzazione)
+    On Error Resume Next
+    Application.Run "'" & ThisWorkbook.Name & "'!RegistraSalvataggio"
+End Sub
+
 Private Sub Workbook_AfterSave(ByVal Success As Boolean)
     ' Dopo ogni salvataggio riuscito crea/aggiorna la copia di sicurezza
     ' del giorno nella cartella Backup (vedi modulo modBackup).
-    If Success Then CreaBackupGiornaliero
+    If Success Then
+        CreaBackupGiornaliero
+        On Error Resume Next
+        Application.Run "'" & ThisWorkbook.Name & "'!SegnaSalvataggio"
+    End If
+End Sub
+
+Private Sub Workbook_BeforeClose(Cancel As Boolean)
+    ' promemoria per caricare il file su Dropbox (modSincronizzazione)
+    On Error Resume Next
+    Application.Run "'" & ThisWorkbook.Name & "'!PromemoriaDropbox"
 End Sub
