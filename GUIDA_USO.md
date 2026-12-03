@@ -65,6 +65,15 @@ L'importazione compila:
 
 Un giorno già segnato **Ferie anno prec.** resta tale anche se il portale lo indica come Ferie dell'anno. Non cancella orari già presenti se il portale ne ha di meno (file salvato a giornata in corso) e non importa le richieste future (ferie pianificate): queste restano da inserire a mano. Alla fine mostra cosa ha importato e cosa va verificato.
 
+## Aggiornamento automatico delle macro
+
+All'apertura il file controlla su GitHub se c'è una versione più recente delle macro. Se c'è, chiede se installarla: viene fatta una copia di backup, una finestra mostra i passaggi e alla fine **Riapri il file** riapre il file con le macro nuove.
+
+- Aggiorna **solo il codice delle macro**: timbrature, assenze, formule e formati restano come sono. Per avere gli stessi **dati** su più PC il file va copiato (es. Dropbox).
+- Requisito, una volta per ogni PC: **File → Opzioni → Centro protezione → Impostazioni Centro protezione → Impostazioni macro → "Considera attendibile l'accesso al modello a oggetti dei progetti VBA"**.
+- A mano: Alt+F8 → **AggiornaMacro** (controllo) o **ReinstallaMacro** (reinstalla la stessa versione); **InfoVersione** mostra la versione installata.
+- Su Mac e iPad non viene fatto nessun controllo.
+
 ## Protezione dei fogli
 
 Tutti i fogli sono protetti **senza password**. Si possono modificare solo le celle da compilare:
@@ -139,6 +148,7 @@ Calendario, Pasqua e intestazioni si aggiornano da soli.
 | `modControlliAssenze` (VerificaAssenze) | Da tenere: lo usa anche il PDF annuale per il controllo dei dati |
 | `modNuovoAnno` (NuovoAnno) | Da tenere |
 | `modProtezione` (ProteggiFogli, SbloccaFogli) | Da tenere |
+| `modVersione`, `modAggiornamento` | Da tenere (versione e aggiornamento automatico) |
 | `modBackup` (copia di sicurezza automatica) | Da tenere |
 | `modAggiornaFormule` | **Da rimuovere — non rieseguire**: riscriverebbe l'orario fisso e scollegherebbe Impostazioni |
 | `modImpostazioni`, `modAvvisi`, `modPausa`, `modGiorniMancanti`, `modAggiornato`, `modFerieScadenza`, `modRiepilogoAnomalie`, `modFerieFEPeLimite`, `modMenuTipiAssenza`, `modGodutoVerifica`, `modPulsanteMultiple`, `modMesiVerificati` | Già eseguiti: si possono rimuovere |

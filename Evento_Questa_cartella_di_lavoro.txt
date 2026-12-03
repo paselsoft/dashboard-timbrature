@@ -15,6 +15,9 @@ Private Sub Workbook_Open()
     Else
         ThisWorkbook.Worksheets("Dashboard").Activate
     End If
+    ' controllo degli aggiornamenti delle macro su GitHub (modulo modAggiornamento),
+    ' un attimo dopo l'apertura, a file gia' visibile
+    Application.OnTime Now + TimeSerial(0, 0, 2), "'" & ThisWorkbook.Name & "'!ControlliAvvio"
     On Error GoTo 0
 End Sub
 

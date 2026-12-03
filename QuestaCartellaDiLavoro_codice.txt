@@ -1,0 +1,25 @@
+Option Explicit
+
+Private Sub Workbook_Open()
+    ' Se il file e' dell'anno in corso apre il foglio del mese corrente,
+    ' altrimenti (archivio o anno futuro) apre la Dashboard.
+    Dim vMesi As Variant
+    vMesi = Array("Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", _
+                  "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre")
+    On Error Resume Next
+    If CLng(ThisWorkbook.Worksheets("Dashboard").Range("A1").Value) = Year(Date) Then
+        ThisWorkbook.Worksheets(vMesi(Month(Date) - 1)).Activate
+    Else
+        ThisWorkbook.Worksheets("Dashboard").Activate
+    End If
+    ' controllo degli aggiornamenti delle macro su GitHub (modulo modAggiornamento),
+    ' un attimo dopo l'apertura, a file gia' visibile
+    Application.OnTime Now + TimeSerial(0, 0, 2), "'" & ThisWorkbook.Name & "'!ControlliAvvio"
+    On Error GoTo 0
+End Sub
+
+Private Sub Workbook_AfterSave(ByVal Success As Boolean)
+    ' Dopo ogni salvataggio riuscito crea/aggiorna la copia di sicurezza
+    ' del giorno nella cartella Backup (vedi modulo modBackup).
+    If Success Then CreaBackupGiornaliero
+End Sub

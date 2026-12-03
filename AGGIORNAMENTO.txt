@@ -1,0 +1,15 @@
+# Elenco degli aggiornamenti delle macro della Dashboard Timbrature
+# Letto da modAggiornamento all'apertura dei file Excel.
+# Modificare "versione" (e VERSIONE_MACRO in modVersione.bas) a ogni pubblicazione.
+versione=03/12/2026 (1)
+note=Aggiornamento automatico delle macro da GitHub; importazione dagli appunti con controllo del mese; Timbrature multiple con permesso; Mesi verificati in Dashboard.
+modulo=Modulo1.bas
+modulo=Modulo2.bas
+modulo=modExportPDF.bas
+modulo=modControlliAssenze.bas
+modulo=modNuovoAnno.bas
+modulo=modProtezione.bas
+modulo=modBackup.bas
+modulo=modVersione.bas
+modulo=modAggiornamento.bas
+cartella=QuestaCartellaDiLavoro_codice.txt
