@@ -542,7 +542,7 @@ Private Function ImportaPiuCoppie(ByVal ws As Worksheet, ByVal r As Long, _
         .Cells(r, 9).Value = t(n)
         .Range(.Cells(r, 6), .Cells(r, 9)).NumberFormat = "hh:mm"
         If Not .Cells(r, 8).Comment Is Nothing Then .Cells(r, 8).Comment.Delete
-        .Cells(r, 8).AddComment "Timbrature reali del pomeriggio: " & sNota & vbLf & _
+        .Cells(r, 8).AddComment "Timbrature reali dopo la prima coppia: " & sNota & vbLf & _
                                 "(Entr 2 calcolata dall'importazione)"
     End With
     ImportaPiuCoppie = True
