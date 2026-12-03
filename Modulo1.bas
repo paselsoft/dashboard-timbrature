@@ -340,6 +340,154 @@ GestioneErrori:
 End Sub
 
 
+'=============================================================================
+' TimbratureMultiple  (pulsante "Timbrature multiple" nei fogli mensili)
+' Inserimento a mano di un giorno con piu' timbrature: si scrivono tutte in
+' una sola casella (es. 7:40 9:40 11:30 13:40 14:10 17:10) e la macro le
+' scrive nella riga del giorno con lo stesso calcolo dell'importazione:
+'   fino a 4 timbrature -> scritte cosi' come sono;
+'   piu' di 4           -> prima coppia reale, ultima uscita reale,
+'                          Entr 2 = ultima uscita - lavorato successivo,
+'                          con una nota sugli orari reali.
+' Le ore di permesso (Assenze) e il Tipo Assenza restano da inserire a mano.
+'=============================================================================
+Public Sub TimbratureMultiple()
+    Dim ws As Worksheet
+    Dim lGiorno As Long, r As Long, i As Long, n As Long
+    Dim sRisp As String, sTok As Variant, sOrari As String, sOra As String
+    Dim dOra As Date, dPrec As Date
+    Dim eraProtetto As Boolean, bScritto As Boolean
+    Dim sDefault As String, sRiep As String
+    Dim lLav As Long
+
+    Set ws = ActiveSheet
+    If Not EFoglioMensile(ws.Name) Then
+        MsgBox "Spostati sul foglio del mese prima di usare Timbrature multiple.", _
+               vbExclamation, "Timbrature multiple"
+        Exit Sub
+    End If
+
+    ' giorno: quello della riga selezionata, altrimenti oggi (se e' il mese del foglio)
+    If ActiveCell.Row >= 11 And ActiveCell.Row <= 41 Then
+        If IsNumeric(ws.Cells(ActiveCell.Row, 2).Value) And Not IsEmpty(ws.Cells(ActiveCell.Row, 2).Value) Then
+            sDefault = CStr(ws.Cells(ActiveCell.Row, 2).Value)
+        End If
+    End If
+    If Len(sDefault) = 0 Then
+        On Error Resume Next
+        If CLng(ws.Range("A1").Value) = Month(Date) And _
+           CLng(ThisWorkbook.Worksheets("Dashboard").Range("A1").Value) = Year(Date) Then
+            sDefault = CStr(Day(Date))
+        End If
+        On Error GoTo 0
+    End If
+
+    sRisp = InputBox("Giorno del mese (" & ws.Name & "):", "Timbrature multiple", sDefault)
+    If Len(Trim$(sRisp)) = 0 Then Exit Sub
+    If Not IsNumeric(sRisp) Then
+        MsgBox "Giorno non valido.", vbExclamation, "Timbrature multiple"
+        Exit Sub
+    End If
+    lGiorno = CLng(sRisp)
+    If lGiorno < 1 Or lGiorno > 31 Then
+        MsgBox "Giorno non valido.", vbExclamation, "Timbrature multiple"
+        Exit Sub
+    End If
+    r = 10 + lGiorno
+    If Len(Trim$(ws.Cells(r, 2).Text)) = 0 Then
+        MsgBox "Il giorno " & lGiorno & " non esiste in " & ws.Name & ".", vbExclamation, "Timbrature multiple"
+        Exit Sub
+    End If
+
+    sRisp = InputBox("Scrivi TUTTE le timbrature del " & lGiorno & " " & ws.Name & _
+                     ", in ordine, separate da spazi." & vbCrLf & vbCrLf & _
+                     "Esempio:  7:40 9:40 11:30 13:40 14:10 17:10", "Timbrature multiple")
+    If Len(Trim$(sRisp)) = 0 Then Exit Sub
+
+    ' lettura e controllo degli orari (accetta 7:40, 07:40, 7.40)
+    sRisp = Replace(Replace(Trim$(sRisp), ".", ":"), ",", " ")
+    Do While InStr(sRisp, "  ") > 0
+        sRisp = Replace(sRisp, "  ", " ")
+    Loop
+    For Each sTok In Split(sRisp, " ")
+        sOra = CStr(sTok)
+        If InStr(sOra, ":") = 2 Then sOra = "0" & sOra
+        If Not LeggiOrario(sOra, dOra) Then
+            MsgBox "Orario non valido: " & Chr(34) & sTok & Chr(34) & vbCrLf & _
+                   "Scrivi gli orari come 7:40 o 07:40.", vbExclamation, "Timbrature multiple"
+            Exit Sub
+        End If
+        If n > 0 And dOra <= dPrec Then
+            MsgBox "Gli orari devono essere in ordine crescente (" & sTok & ").", _
+                   vbExclamation, "Timbrature multiple"
+            Exit Sub
+        End If
+        dPrec = dOra
+        sOrari = sOrari & sOra
+        n = n + 1
+    Next sTok
+    If n > 4 And n Mod 2 <> 0 Then
+        MsgBox "Con piu' di 4 timbrature il numero deve essere pari (entrata/uscita): ne hai scritte " & _
+               n & ".", vbExclamation, "Timbrature multiple"
+        Exit Sub
+    End If
+
+    ' sovrascrittura di orari gia' presenti?
+    If Application.WorksheetFunction.Count(ws.Range(ws.Cells(r, 6), ws.Cells(r, 9))) > 0 Then
+        If MsgBox("Il " & lGiorno & " " & ws.Name & " ha gia' delle timbrature: sostituirle?", _
+                  vbQuestion + vbYesNo + vbDefaultButton2, "Timbrature multiple") <> vbYes Then Exit Sub
+    End If
+
+    eraProtetto = ws.ProtectContents
+    On Error GoTo Errore
+    If eraProtetto Then ws.Unprotect
+
+    If n > 4 Then
+        bScritto = ImportaPiuCoppie(ws, r, sOrari, n)
+    Else
+        ws.Range(ws.Cells(r, 6), ws.Cells(r, 9)).ClearContents
+        ' tolgo solo la nota creata in automatico (non quelle scritte a mano)
+        If Not ws.Cells(r, 8).Comment Is Nothing Then
+            If InStr(1, ws.Cells(r, 8).Comment.Text, "calcolata", vbTextCompare) > 0 Then ws.Cells(r, 8).Comment.Delete
+        End If
+        For i = 0 To n - 1
+            LeggiOrario Mid$(sOrari, i * 5 + 1, 5), dOra
+            ws.Cells(r, 6 + i).Value = dOra
+        Next i
+        ws.Range(ws.Cells(r, 6), ws.Cells(r, 9)).NumberFormat = "hh:mm"
+        bScritto = True
+    End If
+
+    If eraProtetto Then ws.Protect
+    On Error GoTo 0
+
+    If Not bScritto Then
+        MsgBox "Non e' stato possibile calcolare le timbrature (controlla gli orari).", _
+               vbExclamation, "Timbrature multiple"
+        Exit Sub
+    End If
+
+    ' riepilogo
+    For i = 6 To 9
+        If Len(ws.Cells(r, i).Text) > 0 Then sRiep = sRiep & ws.Cells(r, i).Text & "  "
+    Next i
+    lLav = CLng(Round(CDbl(ws.Cells(r, 10).Value) * 1440, 0))
+    MsgBox "Scritto nel " & lGiorno & " " & ws.Name & ":" & vbCrLf & "  " & Trim$(sRiep) & vbCrLf & _
+           "  Lavorato: " & (lLav \ 60) & ":" & Format$(lLav Mod 60, "00") & _
+           IIf(n > 4, vbCrLf & "  (Entr 2 calcolata; orari reali nella nota)", "") & vbCrLf & vbCrLf & _
+           "Se c'e' un permesso (es. visita), inserisci le ore in Assenze e il Tipo Assenza.", _
+           vbInformation, "Timbrature multiple"
+    Exit Sub
+
+Errore:
+    Dim sErr As String
+    sErr = Err.Description
+    On Error Resume Next
+    If eraProtetto Then ws.Protect
+    MsgBox "Errore: " & sErr, vbCritical, "Timbrature multiple"
+End Sub
+
+
 '-----------------------------------------------------------------------------
 ' Giorno con piu' di 4 timbrature (numero pari, orari in ordine crescente):
 '   Entr 1 / Usc 1 = prima coppia (reale)

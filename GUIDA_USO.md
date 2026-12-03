@@ -107,6 +107,7 @@ Sono solo formule: funzionano anche su iPad. Per l'elenco dettagliato (mese, gio
 |---|---|---|
 | **ImportaDaPortaleWeb** | Pulsante nei fogli mensili | Per caricare le timbrature da un file .txt copiato dal portale |
 | **EsportaMeseInPDF** | Pulsante nei fogli mensili | PDF del singolo mese (`Timbrature_AAAA_MM_Mese.pdf`) |
+| **TimbratureMultiple** | Pulsante "Timbrature multiple" nei fogli mensili | Inserire a mano un giorno con più di 4 timbrature: si scrivono tutte in una casella (es. `7:40 9:40 11:30 13:40 14:10 17:10`) e la macro calcola Entr 2 come l'importazione |
 | **VerificaAssenze** | Alt+F8 (o un pulsante sulla Dashboard) | Prima di un report: elenca le anomalie di tutto l'anno |
 | **EsportaReportPDF** | Pulsante sulla Dashboard | PDF annuale (Dashboard + 12 mesi, una pagina ciascuno). Prima controlla i dati e, se trova anomalie, chiede se esportare comunque |
 | **NuovoAnno** | Alt+F8 | **Una volta a inizio gennaio** (vedi sotto) |
@@ -138,7 +139,7 @@ Calendario, Pasqua e intestazioni si aggiornano da soli.
 | `modProtezione` (ProteggiFogli, SbloccaFogli) | Da tenere |
 | `modBackup` (copia di sicurezza automatica) | Da tenere |
 | `modAggiornaFormule` | **Da rimuovere — non rieseguire**: riscriverebbe l'orario fisso e scollegherebbe Impostazioni |
-| `modImpostazioni`, `modAvvisi`, `modPausa`, `modGiorniMancanti`, `modAggiornato`, `modFerieScadenza`, `modRiepilogoAnomalie`, `modFerieFEPeLimite`, `modMenuTipiAssenza`, `modGodutoVerifica` | Già eseguiti: si possono rimuovere |
+| `modImpostazioni`, `modAvvisi`, `modPausa`, `modGiorniMancanti`, `modAggiornato`, `modFerieScadenza`, `modRiepilogoAnomalie`, `modFerieFEPeLimite`, `modMenuTipiAssenza`, `modGodutoVerifica`, `modPulsanteMultiple` | Già eseguiti: si possono rimuovere |
 
 ## Copie di sicurezza automatiche
 
