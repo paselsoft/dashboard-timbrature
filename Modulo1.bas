@@ -349,7 +349,8 @@ End Sub
 '   piu' di 4           -> prima coppia reale, ultima uscita reale,
 '                          Entr 2 = ultima uscita - lavorato successivo,
 '                          con una nota sugli orari reali.
-' Le ore di permesso (Assenze) e il Tipo Assenza restano da inserire a mano.
+' Poi mostra le interruzioni della giornata e chiede quale e' un permesso
+' (Art. 23/25/34): ne scrive la durata in Assenze e il Tipo Assenza.
 '=============================================================================
 Public Sub TimbratureMultiple()
     Dim ws As Worksheet
@@ -359,6 +360,8 @@ Public Sub TimbratureMultiple()
     Dim eraProtetto As Boolean, bScritto As Boolean
     Dim sDefault As String, sRiep As String
     Dim lLav As Long, sOrariScritti As String
+    Dim tt() As Date, nGap As Long, j As Long, lGap As Long, lMaxGap As Long, kSel As Long
+    Dim sElencoInt As String, sTipoPerm As String, sPerm As String, vGap() As Long
 
     Set ws = ActiveSheet
     If Not EFoglioMensile(ws.Name) Then
@@ -480,6 +483,55 @@ Public Sub TimbratureMultiple()
         Exit Sub
     End If
 
+    ' --- permesso in una delle interruzioni (es. visita 9:40-11:30) ---------
+    If n >= 3 Then
+        ReDim tt(1 To n)
+        For i = 1 To n
+            LeggiOrario Mid$(sOrari, (i - 1) * 5 + 1, 5), tt(i)
+        Next i
+        nGap = 0
+        ReDim vGap(1 To n)
+        For i = 2 To n - 1 Step 2
+            nGap = nGap + 1
+            lGap = CLng(Round((CDbl(tt(i + 1)) - CDbl(tt(i))) * 1440, 0))
+            vGap(nGap) = lGap
+            sElencoInt = sElencoInt & vbCrLf & "   " & nGap & ")  " & Format$(tt(i), "hh:mm") & " - " & _
+                         Format$(tt(i + 1), "hh:mm") & "   (" & (lGap \ 60) & ":" & Format$(lGap Mod 60, "00") & ")"
+        Next i
+        ' proposta: con una sola interruzione nessun permesso (e' la pausa),
+        ' con piu' interruzioni la piu' lunga
+        sDefault = "0"
+        If nGap > 1 Then
+            lMaxGap = -1
+            For j = 1 To nGap
+                If vGap(j) > lMaxGap Then lMaxGap = vGap(j): sDefault = CStr(j)
+            Next j
+        End If
+        sRisp = InputBox("Interruzioni del " & lGiorno & " " & ws.Name & ":" & sElencoInt & vbCrLf & vbCrLf & _
+                         "Quale e' un permesso?  (numero, 0 = nessuno)", "Timbrature multiple", sDefault)
+        If IsNumeric(sRisp) And Len(Trim$(sRisp)) > 0 Then
+            kSel = CLng(sRisp)
+            If kSel >= 1 And kSel <= nGap Then
+                sRisp = InputBox("Tipo di permesso:" & vbCrLf & _
+                                 "   1 = Art. 23 (Visite)" & vbCrLf & _
+                                 "   2 = Art. 25 (Motivi pers.)" & vbCrLf & _
+                                 "   3 = Art. 34 (A recupero)", "Timbrature multiple", "1")
+                Select Case Trim$(sRisp)
+                    Case "1": sTipoPerm = "Art. 23 (Visite)"
+                    Case "2": sTipoPerm = "Art. 25 (Motivi pers.)"
+                    Case "3": sTipoPerm = "Art. 34 (A recupero)"
+                End Select
+                If Len(sTipoPerm) > 0 Then
+                    If eraProtetto Then ws.Unprotect
+                    ws.Cells(r, 5).Value = TimeSerial(0, vGap(kSel), 0)
+                    ws.Cells(r, 14).Value = sTipoPerm
+                    If eraProtetto Then ws.Protect
+                    sPerm = sTipoPerm & "  " & (vGap(kSel) \ 60) & ":" & Format$(vGap(kSel) Mod 60, "00")
+                End If
+            End If
+        End If
+    End If
+
     ' riepilogo
     For i = 6 To 9
         If Len(ws.Cells(r, i).Text) > 0 Then sRiep = sRiep & ws.Cells(r, i).Text & "  "
@@ -487,8 +539,9 @@ Public Sub TimbratureMultiple()
     lLav = CLng(Round(CDbl(ws.Cells(r, 10).Value) * 1440, 0))
     MsgBox "Scritto nel " & lGiorno & " " & ws.Name & ":" & vbCrLf & "  " & Trim$(sRiep) & vbCrLf & _
            "  Lavorato: " & (lLav \ 60) & ":" & Format$(lLav Mod 60, "00") & _
-           IIf(n > 4, vbCrLf & "  (Entr 2 calcolata; orari reali nella nota)", "") & vbCrLf & vbCrLf & _
-           "Se c'e' un permesso (es. visita), inserisci le ore in Assenze e il Tipo Assenza.", _
+           IIf(n > 4, vbCrLf & "  (Entr 2 calcolata; orari reali nella nota)", "") & vbCrLf & _
+           IIf(Len(sPerm) > 0, "  Permesso: " & sPerm & vbCrLf & vbCrLf & "Giornata completa.", vbCrLf & _
+               "Nessun permesso inserito: se serve, scrivi le ore in Assenze e il Tipo Assenza."), _
            vbInformation, "Timbrature multiple"
     Exit Sub
 
