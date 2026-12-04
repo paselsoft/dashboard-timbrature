@@ -6,8 +6,8 @@ Option Explicit
 ' Va aggiornata a ogni nuova pubblicazione su GitHub, insieme ad AGGIORNAMENTO.txt.
 ' Alt+F8 > InfoVersione: mostra versione e note
 ' ============================================================================
-Public Const VERSIONE_MACRO As String = "03/12/2026 (2)"
-Public Const NOTE_VERSIONE As String = "Aiuti ufficio/casa: Ultimo salvataggio in Dashboard, promemoria per caricare il file su Dropbox alla chiusura, avviso delle copie in conflitto."
+Public Const VERSIONE_MACRO As String = "04/12/2026 (1)"
+Public Const NOTE_VERSIONE As String = "Correzione: errore di sintassi in modSincronizzazione (nome di variabile riservato). Aiuti ufficio/casa: Ultimo salvataggio in Dashboard, promemoria Dropbox alla chiusura, avviso delle copie in conflitto."
 
 Public Sub InfoVersione()
     Dim installata As String, v As String

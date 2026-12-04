@@ -32,13 +32,14 @@ Private mSalvatoInSessione As Boolean
 ' Prima di ogni salvataggio: computer, utente e ora nel nome nascosto
 '-----------------------------------------------------------------------------
 Public Sub RegistraSalvataggio()
-    Dim sPC As String
+    ' (nota: non usare "sPC" come nome: Spc e' una parola riservata di VBA)
+    Dim sComputer As String
     On Error Resume Next
-    sPC = Environ$("COMPUTERNAME")
-    If Len(sPC) = 0 Then sPC = Application.UserName
+    sComputer = Environ$("COMPUTERNAME")
+    If Len(sComputer) = 0 Then sComputer = Application.UserName
     ThisWorkbook.Names(NOME_SALVATAGGIO).Delete
     ThisWorkbook.Names.Add Name:=NOME_SALVATAGGIO, _
-        RefersTo:="=""" & Replace(sPC, """", "") & ", " & Format$(Now, "dd/mm/yyyy hh:nn") & """", _
+        RefersTo:="=""" & Replace(sComputer, """", "") & ", " & Format$(Now, "dd/mm/yyyy hh:nn") & """", _
         Visible:=False
 End Sub
 
