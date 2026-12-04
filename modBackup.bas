@@ -63,7 +63,9 @@ Public Sub CreaBackupGiornaliero()
                             Mid$(sCopia, Len(sCartella) + 2)
 
     EliminaCopieVecchie sCartella, sBase, sEst
-    Application.OnTime Now + TimeSerial(0, 0, 5), "PulisciBarraStato"
+    ' NB: niente Application.OnTime qui: se il file viene chiuso subito dopo il
+    ' salvataggio, Excel lo riaprirebbe per eseguire la macro programmata.
+    ' Il messaggio nella barra di stato viene tolto alla chiusura del file.
     Exit Sub
 
 Fine:

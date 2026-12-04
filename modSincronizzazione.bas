@@ -54,6 +54,7 @@ End Sub
 '-----------------------------------------------------------------------------
 Public Sub PromemoriaDropbox()
     On Error Resume Next
+    Application.StatusBar = False         ' toglie il messaggio della copia di sicurezza
     If Not PROMEMORIA_DROPBOX_ATTIVO Then Exit Sub
     If Not mSalvatoInSessione Then Exit Sub
     ' file gia' in una cartella sincronizzata da Dropbox: ci pensa l'app

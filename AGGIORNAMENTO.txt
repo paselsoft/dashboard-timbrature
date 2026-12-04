@@ -1,8 +1,8 @@
 # Elenco degli aggiornamenti delle macro della Dashboard Timbrature
 # Letto da modAggiornamento all'apertura dei file Excel.
 # Modificare "versione" (e VERSIONE_MACRO in modVersione.bas) a ogni pubblicazione.
-versione=04/12/2026 (1)
-note=Correzione: errore di sintassi in modSincronizzazione (nome di variabile riservato). Aiuti ufficio/casa: Ultimo salvataggio in Dashboard, promemoria Dropbox alla chiusura, avviso delle copie in conflitto.
+versione=04/12/2026 (2)
+note=Correzione: il file non si riapre piu' dopo la chiusura con salvataggio (pianificazione rimossa da modBackup). Aiuti ufficio/casa: Ultimo salvataggio, promemoria Dropbox, copie in conflitto.
 modulo=Modulo1.bas
 modulo=Modulo2.bas
 modulo=modExportPDF.bas
